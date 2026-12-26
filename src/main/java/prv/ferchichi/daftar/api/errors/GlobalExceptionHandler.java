@@ -7,6 +7,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.reactive.resource.NoResourceFoundException;
+import org.springframework.web.server.ResponseStatusException;
 import reactor.core.publisher.Mono;
 
 @Slf4j
@@ -16,6 +17,12 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(ServerErrorException.class)
     public Mono<ResponseEntity<String>> handleServerErrorException(ServerErrorException ex) {
         return Mono.just(ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(ex.getMessage()));
+    }
+
+    @ExceptionHandler(ResponseStatusException.class)
+    public Mono<ResponseEntity<String>> handleResponseStatusException(ResponseStatusException ex) {
+        final String message = ex.getReason() == null ? ex.getStatusCode().toString() : ex.getReason();
+        return Mono.just(ResponseEntity.status(ex.getStatusCode()).body(message));
     }
 
     @ExceptionHandler(Exception.class)

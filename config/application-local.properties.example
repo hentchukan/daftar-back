@@ -1,0 +1,5 @@
+# Copy to config/application-local.properties and fill in your development token.
+# Run from the backend root or its parent workspace with the local Spring profile active.
+tmdb.api.token=
+# Replace the filename with your service account JSON filename under config/cloud/.
+spring.cloud.gcp.credentials.location=file:${daftar.local-config-dir:./config}/cloud/service-account.json
