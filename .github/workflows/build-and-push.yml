@@ -13,6 +13,7 @@ permissions:
 
 jobs:
   build-and-push:
+    if: github.event.pull_request.merged == true
     runs-on: ubuntu-latest
 
     steps:
@@ -37,7 +38,7 @@ jobs:
         run: gcloud auth configure-docker ${{ secrets.GAR_REGION }}-docker.pkg.dev
 
       - name: Build JAR with Maven
-        run: mvn clean package -DskipTests
+        run: mvn clean package -Dtest=ProductionStartupIntegrationTest
 
       # Step 2: Get version from pom.xml
       - name: Get version from pom.xml
@@ -60,14 +61,24 @@ jobs:
           docker push ${{ secrets.GAR_REGION }}-docker.pkg.dev/${{ secrets.GCP_PROJECT_ID }}/daftar-images/daftar-back:latest
 
       - name: Deploy to Cloud Run
+        env:
+          MONGODB_URI: ${{ secrets.MONGODB_URI }}
+          TMDB_API_TOKEN: ${{ secrets.TMDB_API_TOKEN }}
         run: |
+          : "${MONGODB_URI:?Missing GitHub secret MONGODB_URI}"
+          : "${TMDB_API_TOKEN:?Missing GitHub secret TMDB_API_TOKEN}"
+          # Keep secret values out of command arguments and preserve commas in MongoDB URIs.
+          env_file=$(mktemp)
+          trap 'rm -f "$env_file"' EXIT
+          jq -n '{SPRING_PROFILES_ACTIVE: "prod", MONGODB_URI: env.MONGODB_URI, TMDB_API_TOKEN: env.TMDB_API_TOKEN}' > "$env_file"
+
           gcloud run deploy daftar-back \
             --image ${{ secrets.GAR_REGION }}-docker.pkg.dev/${{ secrets.GCP_PROJECT_ID }}/daftar-images/daftar-back:$APP_VERSION \
             --platform managed \
             --region ${{ secrets.GAR_REGION }} \
             --allow-unauthenticated \
             --min-instances=1 \
-            --set-env-vars=SPRING_PROFILES_ACTIVE=prod \
+            --env-vars-file="$env_file" \
             --memory=512Mi \
             --cpu=1 \
             --port=8080
