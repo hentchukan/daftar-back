@@ -200,3 +200,6 @@ README.html
 *.iml
 .idea
 .exercism
+# Local Spring profile with private development settings
+/config/application-local.properties
+/config/cloud/

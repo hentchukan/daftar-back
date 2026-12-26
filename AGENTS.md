@@ -1,0 +1,20 @@
+# Blue Daftar shared development rules
+
+1. **Understand the architecture first.** Trace the relevant code, configuration, and tests before editing. Follow existing conventions and identify unknowns without inventing missing architectural details.
+2. **Respect repository boundaries.** Treat the primary backend (`daftar-back`), frontend (`daftar-front`), backoffice (`daftar-backoffice`), and authentication service (`daftar-auth`) as independent Git repositories. Inspect related services when the requested feature touches their behavior or contracts.
+3. **Follow backend conventions.** Prefer existing Spring Boot APIs, dependency injection, error handling, and testing patterns. The Maven project targets Java 17 and uses WebFlux and reactive MongoDB. Follow the reactive patterns in the affected code.
+4. **Follow frontend conventions.** In each Vue 3 app, reuse existing components, composables, Vue Router patterns, state management, and coding conventions.
+5. **Preserve authentication and authorization.** Before changing access behavior or configuration, identify the relevant Keycloak realm, clients, roles, and configuration. Trace how consumers enforce access, including the Keycloak service and router guards in `daftar-backoffice`. Preserve behavior outside explicitly requested changes.
+6. **Require explicit deployment permission.** Never deploy Google Cloud infrastructure, execute `terraform apply`, change live resources, or trigger deployments without explicit permission. Check deployment scripts and GitHub Actions triggers before taking actions that could deploy a service.
+7. **Protect sensitive information.** Never disclose or modify secrets, credentials, private keys, or production environment configurations. Keep sensitive values out of command output, fixtures, logs, and reports.
+8. **Plan nontrivial changes before editing.** Identify affected repositories, propose a concise implementation plan, and describe cross-service dependencies, including any affected API contracts or authentication requirements.
+9. **Keep changes minimal and focused.** Preserve backward compatibility unless explicitly instructed otherwise.
+10. **Validate changes locally.** Add or adjust relevant tests and run feasible local checks. Report results honestly, including failures, skipped checks, and limitations.
+11. **Protect Git history and working trees.** Never run destructive Git commands or commit, push, merge, or switch branches without explicit permission.
+12. **Respect IDE settings.** Modify IntelliJ `.idea` files or shared run configurations only when specifically requested.
+13. **Discover build and test commands before running them.** Inspect the affected repository's configuration, scripts, and workflows. Check `pom.xml`, the Maven wrapper, and workflow flags in the backend. Both Vue apps currently define `serve`, `build`, and `lint` in `package.json` and lack a test script. Report missing test tooling or commands. Never invent commands unless explicitly asked.
+14. **Summarize every implementation.** Describe the changes, affected repositories, validation results, limitations, and remaining risks.
+15. **Require integration tests for every implementation** in `daftar-back`, `daftar-front`, and `daftar-backoffice`. Add integration coverage for the main use cases in each affected application through its normal entry points.
+    - For existing use cases, run the relevant tests before editing to establish a baseline. When expected behavior changes, run the existing tests against the change and confirm that the old expectations fail for the intended reason.
+    - If an expected failure is missing, verify that the tests run, exercise the changed path, and assert the affected outcome. Correct weak or missing coverage. For bug fixes, reproduce the bug with a failing regression test before fixing it. For behavior-preserving changes, verify that the tests would catch a regression.
+    - Fix implementation defects and update obsolete expectations to match the requested behavior. Rerun the tests and report any failure or coverage check that remains unverified.
